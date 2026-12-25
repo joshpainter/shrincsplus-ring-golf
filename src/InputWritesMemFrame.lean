@@ -1,9 +1,8 @@
-import Alias29StartAfter
+import Alias29Load
 
-/-! UNTESTED. Memory frame for the input writes of `initialState`: a memory word at address `a` is
-unchanged by the whole fold of `writeBytesAsWords` over a buffer list when every buffer, rounded up
-to whole words, either lies entirely above `a` or ends at or below it, under explicit no-wrap
-bounds. Same fold form as `pcBuffers`. -/
+/-! An input write leaves a word at address `a` unchanged if the buffer
+starts above `a` or its rounded end is at or below `a`. The same property
+holds for a list of writes when addresses cannot wrap. -/
 
 namespace ShrincsGolfCandidate.S2795.Machine.Base
 

@@ -6,9 +6,11 @@ predicate `acc`; `HonestCheck` is the Kept instance through `check`).
 
 IMPORTANT. The premise of `completeness_of_sign_tail` is about `s.run`, the machine image.
 The ideal-level theorem `verify_accepts_sign` alone does not discharge it:
-`verify_sign_of_image` is the step from the ideal programs to `s.run`, under the hypothesis
-`image : machinePrograms s = P` (the output of every machine run equals the ideal program
-`P`, for every hash), which is the weakest link between the two that this file uses.
+`verify_sign_of_agrees` is the step from the ideal programs to `s.run`, under the pointwise
+hypothesis `agrees` (for every hash, program and input, `P` evaluates to the output of the
+machine run), which is the weakest link between the two that this file uses;
+`verify_sign_of_image` is the same step from the stronger equality of program terms
+`machinePrograms s = P`.
 
 The argument uses only `recover` (`unpack (pack s) = some s`), `stamped`
 (`salt (stamp t b) = t`) and that `evalWithAnswerFn h` answers a query by `h`.  Nothing depends

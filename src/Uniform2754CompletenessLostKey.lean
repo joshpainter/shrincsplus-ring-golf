@@ -21,8 +21,9 @@ How the 2,753 objects would instantiate it (read, not built here; the split belo
 math note, unrefereed): `lost` is the failure of the top search that `keygen_chosen` turns into
 the root of a default pair (the `root` event of `FailureBudget`, with `failureReal`/`lostKey`),
 so `eK` is the top-search event alone, at most `717/2^142`.  The `other` bound `14/2^132` of the
-predecessor is the retry tail summed over the messages, so it is NOT added to `eK`: it is paid
-inside `eT`, per message, as the sum of the retry tail (`Uniform2754RetryBridge`:
+predecessor is a LOOSE sum: its per-message bound is `1/2^415` (`NewFails:164-165`), times `2^256`
+messages.  It is NOT added to `eK`: per message the failures are paid inside `eT`, which fits
+with room, as the sum of the retry tail (`Uniform2754RetryBridge`:
 `ofReal_f_le389`, `1/2^389`, applied to the conditional loop table) and the cycle-cap tail
 (`NewRisk.overAll`, per message `1/2^388` by `cutoff_markov`).  With `eK ≤ 28/2^133` and
 `eT = 1/2^389 + 1/2^388` the budget holds (`Uniform2754CompletenessTails.budget_numbers`).

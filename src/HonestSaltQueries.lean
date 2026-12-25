@@ -30,12 +30,16 @@ theorem covers_joint :
 theorem covers_pool : pool s ⊆ (prepare model lost s).queries :=
   Finset.subset_union_right.trans Finset.subset_union_right
 
-def addresses : Salt ↪ (prepare model lost s).queries where
-  toFun r := ⟨message s r, covers_pool model lost s (Finset.mem_insert_of_mem
+/-- Embed the whole family in any table containing the wire queries. -/
+def family (s : MachineState) {D : Finset Query} (sub : pool s ⊆ D) : Salt ↪ D where
+  toFun r := ⟨message s r, sub (Finset.mem_insert_of_mem
     (Finset.mem_image.mpr ⟨r, Finset.mem_univ _, rfl⟩))⟩
   inj' := by
     intro r t eq
-    exact message_injective s (congrArg (fun x : (prepare model lost s).queries => x.val) eq)
+    exact message_injective s (congrArg (fun x : D => x.val) eq)
+
+def addresses : Salt ↪ (prepare model lost s).queries :=
+  family s (covers_pool model lost s)
 
 def seedIndex : {q : (prepare model lost s).queries // q ∉ Set.range (addresses model lost s)} :=
   ⟨⟨seed s, covers_pool model lost s (Finset.mem_insert_self _ _)⟩, by
@@ -102,6 +106,7 @@ theorem earlyMass_le {bound : ℚ} (len : fuel ≤ 2^64)
 #print axioms prepare
 #print axioms covers_joint
 #print axioms covers_pool
+#print axioms family
 #print axioms addresses
 #print axioms seedIndex
 #print axioms answer

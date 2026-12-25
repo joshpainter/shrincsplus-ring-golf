@@ -3,7 +3,8 @@
 [Uniform2752JoinTails.lean](../src/Uniform2752JoinTails.lean) connects the
 24 public pair certificates to the last three rows of the
 [count-screen calculation](CountScreen2752.md). A tree produces the offers
-for the **next** layer. The few-time search feeding HT0 is separate.
+for the **next** layer. [Uniform2752TopTree.lean](../src/Uniform2752TopTree.lean)
+covers the separate 722,181-offer row for layer 0.
 
 | Tree | Next layer | Root offers | Local exponent e | Match-count allowance |
 |---|---|---:|---:|---:|
@@ -32,6 +33,13 @@ The first eight depths of a binary tree have 255 positions in total.
 `any_short_le` allows any subset, including shortened branches. It uses
 a union bound, so events at different positions can depend on each other.
 The total is at most 255 × 1023 / 2^(e + 10), below 2^(8 − e).
+
+At HT1, `pairHT1_7` prices two lists of 69 entries with modulus 16 and
+target 81. The [short path](../src/Uniform2752TopTree.lean) reaches the
+same target with two lists of nine entries and modulus one. All 9 × 9
+pairs match there. Such a position can be omitted from the priced subset
+once its child counts and placement are established. The short-path
+cardinality argument and the cost of the joins above it are separate.
 
 ## Reduction modulo b on a fixed set of addresses
 

@@ -1,12 +1,9 @@
 import VerifyInitialReadback
 import VerifyInitialData
 import InitialStateStackPointer
-import Alias29StartAfter
 
-/-! UNTESTED. The initial state of the verify program as one invariant: the three inputs read
-back as the supplied typed values, the stack pointer is `dataBase`, the program counter is the
-entry address, and the embedded image data is unchanged. Valid layout and an image under the size
-limit; nothing about the instructions. -/
+/-! The initial verify state contains all three supplied inputs, the stack
+pointer at `dataBase`, the entry address and the unchanged image data. -/
 
 namespace ShrincsGolfCandidate.S2795.Machine.Base
 
@@ -39,7 +36,7 @@ theorem verifyStart_initialState (submission : Submission)
     initialState_verify_readBuffer_publicKey submission input h hps,
     initialState_verify_readBuffer_signature submission input h,
     ShrincsGolf.initialState_getReg_sp submission .verify input,
-    Alias29.Images.Startup.pcInitial submission .verify input,
+    ShrincsGolf.initialState_pc submission .verify input,
     fun j hj => initialState_verify_getByte_data submission input h hsz j hj⟩
 
 #print axioms verifyStart_initialState

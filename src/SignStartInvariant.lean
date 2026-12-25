@@ -3,12 +3,9 @@ import SignInitialMessage
 import SignInitialData
 import InitialStateStackPointer
 import ReadBufferExt
-import Alias29StartAfter
 
-/-! UNTESTED. The initial state of the sign program as one invariant: the secret key and the
-message read back as the supplied values, the stack pointer is `dataBase`, the program counter is
-the entry address, and the embedded image data is unchanged. Valid layout, image under the size
-limit, key and message buffers disjoint; nothing about the instructions. -/
+/-! The initial signing state contains the supplied secret key and message,
+the stack pointer at `dataBase`, the entry address and the unchanged image data. -/
 
 namespace ShrincsGolfCandidate.S2795.Machine.Base
 
@@ -37,7 +34,7 @@ theorem signStart_initialState (submission : Submission)
     readBuffer_eq_of_bytes _ _ _ _ fun j hj =>
       initialState_sign_getByte_message submission input h j hj,
     ShrincsGolf.initialState_getReg_sp submission .sign input,
-    Alias29.Images.Startup.pcInitial submission .sign input,
+    ShrincsGolf.initialState_pc submission .sign input,
     fun j hj => initialState_sign_getByte_data submission input h hsz j hj⟩
 
 #print axioms signStart_initialState

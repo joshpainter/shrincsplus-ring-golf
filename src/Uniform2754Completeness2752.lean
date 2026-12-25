@@ -13,7 +13,10 @@ lists exactly what remains.  The hypotheses, with what supplies each:
 
 * `lost`, `eK`, `key`, `hK`: the key event, counted once (key-search failure of the top
   search, plus the key-side events of the budget), with `eK ≤ 28/2^133`.  NEW numeric input.
-* `P`, `image`: the ideal programs and the equality of the machine runs with them.
+* `P`, `agrees`: the ideal programs and their per-hash agreement with the machine runs,
+  `evalWithAnswerFn h (P p x) = (evalWithAnswerFn h (s.run p x)).output` (`Images.Agrees`).
+  `completeness_2752` is the same theorem from the stronger equality of program terms
+  `image : machinePrograms s = P`.
 * `keygen_total`: the ideal keygen returns a key for every hash and secret key
   (`Uniform2754KeptKeygen.Total` for the concrete code).
 * `issued_verified`: for every hash, if ideal keygen gives `pk` and ideal sign gives `sig`
@@ -27,7 +30,10 @@ lists exactly what remains.  The hypotheses, with what supplies each:
   satisfies the bundle `ha ... recurrence`).  NEW numeric input.
 * `cap`, `ρ`, `M`, `hρ`, `capMoment`, `room`: the cycle-cap tail by the Markov step
   (`Uniform2754CompletenessTails.cap_tail`): the moment bound
-  `Pr[cap < cycles] * ρ^cap ≤ M` and `M * 2^388 ≤ ρ^cap`.
+  `Pr[cap < cycles] * ρ^cap ≤ M` and `M * 2^388 ≤ ρ^cap`.  These are needed only when the sign
+  run can exceed the cap: if every sign run takes fewer than `CYCLE_LIMIT` cycles for every
+  hash, use `completeness_2752_terminating` (`Uniform2754Completeness2752Loop`), which takes
+  `cap = CYCLE_LIMIT`, `ρ = 1`, `M = 0` and has none of these hypotheses.
 
 The statement is about `s.run`, as `completeness_of_sign_tail` is. -/
 namespace ShrincsGolf.Submission

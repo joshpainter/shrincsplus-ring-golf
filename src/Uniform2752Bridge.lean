@@ -15,8 +15,11 @@ to a multiple of 2^-64. The public `powUpper` then rounds each recursive
 step up to a multiple of 2^-80. This replaces `pwU` and the excluded
 tables behind Alias29Miss, preserving the stage inequality and row inputs.
 
-Nothing in this module depends on the layout: `loss` uses `Alt131.ER`, `rate` uses `Alt131.B`,
-`chance` uses `Alt131.KH`, and `pL` is `Alt131.pL`. -/
+The module is arithmetic on rows; the rows are tied to censuses in `Uniform2752SearchRows`.
+It is NOT layout-free: `chance` uses `Alt131.KH`, which has `A = 131`, `loss` uses `Alt131.ER`,
+`rate` uses `Alt131.B`, and `pL` is `Alt131.pL`, the target of the `Alt131.q` row whose digit
+sums are 435, 396, 435, 396.  That target `pL` is inherited from `Alt131`, not derived for the
+2,752 candidate. -/
 namespace Uniform2752.Bridge
 open Alt131
 open Uniform2753.CountScreen.Rates (powUpper pow_le_upper)

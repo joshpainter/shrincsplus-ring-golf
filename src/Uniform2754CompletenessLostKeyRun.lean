@@ -7,7 +7,9 @@ namespace ShrincsGolf.Submission
 open Alias29.Contest OracleComp OracleComp.EvalDist
 set_option autoImplicit false
 
-theorem completeness_of_lost_key_run (s : Submission)
+/-- The shared key event is charged once. Only the sum of the remaining
+probabilities needs a bound, so different messages can have different costs. -/
+theorem completeness_of_lost_key_run_sum (s : Submission)
     (lost : SecretKey → OracleComp HashSpec Bool) (eK eT : ENNReal)
     (keygen : ∀ (h : Hash) (sk : SecretKey), ∃ pk,
       (evalWithAnswerFn h (s.run .keygen sk)).output = some pk)
@@ -17,12 +19,12 @@ theorem completeness_of_lost_key_run (s : Submission)
       (evalWithAnswerFn h (s.run .verify (m, pk, sig))).output.isSome = true)
     (key : ∀ sk : SecretKey,
       Pr[fun b : Bool => b = true | withRandomOracle (lost sk)] ≤ eK)
-    (tail : ∀ (sk : SecretKey) (m : Message),
+    (tail : ∀ sk : SecretKey, ∑ m : Message,
       Pr[fun p => p.1 = false ∧ p.2.output = none | withRandomOracle (do
         let l ← lost sk
         let r ← s.run .sign (sk, m)
         pure (l, r))] ≤ eT)
-    (budget : eK + (2 : ENNReal) ^ 256 * eT ≤ FAILURE) : s.Completeness := by
+    (budget : eK + eT ≤ FAILURE) : s.Completeness := by
   classical
   intro sk
   let signed (m : Message) := (do
@@ -61,7 +63,7 @@ theorem completeness_of_lost_key_run (s : Submission)
     | true => exact ⟨none, hl⟩
     | false =>
       refine ⟨some m, ?_, ?_⟩ <;>
-        simp [signed, evalWithAnswerFn_bind, evalWithAnswerFn_pure, hl, none_out]
+        simp [signed, evalWithAnswerFn_bind, hl, none_out]
   have transfer {α : Type} (p : OracleComp HashSpec α) (hp : footprint
       (liftM p : OracleComp World α) ⊆ D) (e : α → Prop) :
       Pr[fun g => e (evalWithAnswerFn (extend D ∅ g) p) | tableDraw D] =
@@ -75,14 +77,36 @@ theorem completeness_of_lost_key_run (s : Submission)
   rw [Fintype.sum_option]
   have h0 : Pr[fail none | tableDraw D] ≤ eK :=
     (transfer (lost sk) coverLost (fun b => b = true)).le.trans (key sk)
-  have h1 : ∀ m : Message, Pr[fail (some m) | tableDraw D] ≤ eT := fun m =>
-    ((transfer (signed m) (Finset.subset_union_right.trans (covers m))
-      (fun p => p.1 = false ∧ p.2.output = none)).le).trans (tail sk m)
-  refine (add_le_add h0 ((Finset.sum_le_sum (fun m _ => h1 m)))).trans ?_
+  refine (add_le_add h0 (le_trans ?_ (tail sk))).trans budget
+  apply Finset.sum_le_sum
+  intro m _
+  exact (transfer (signed m) (Finset.subset_union_right.trans (covers m))
+    (fun p => p.1 = false ∧ p.2.output = none)).le
+
+/-- A uniform per-message bound is a special case of the summed bound. -/
+theorem completeness_of_lost_key_run (s : Submission)
+    (lost : SecretKey → OracleComp HashSpec Bool) (eK eT : ENNReal)
+    (keygen : ∀ (h : Hash) (sk : SecretKey), ∃ pk,
+      (evalWithAnswerFn h (s.run .keygen sk)).output = some pk)
+    (verify_sign : ∀ (h : Hash) (sk : SecretKey) (m : Message) pk sig,
+      (evalWithAnswerFn h (s.run .keygen sk)).output = some pk →
+      (evalWithAnswerFn h (s.run .sign (sk, m))).output = some sig →
+      (evalWithAnswerFn h (s.run .verify (m, pk, sig))).output.isSome = true)
+    (key : ∀ sk : SecretKey,
+      Pr[fun b : Bool => b = true | withRandomOracle (lost sk)] ≤ eK)
+    (tail : ∀ (sk : SecretKey) (m : Message),
+      Pr[fun p => p.1 = false ∧ p.2.output = none | withRandomOracle (do
+        let l ← lost sk
+        let r ← s.run .sign (sk, m)
+        pure (l, r))] ≤ eT)
+    (budget : eK + (2 : ENNReal) ^ 256 * eT ≤ FAILURE) : s.Completeness := by
+  refine s.completeness_of_lost_key_run_sum lost eK _ keygen verify_sign key ?_ budget
+  intro sk
+  refine (Finset.sum_le_sum (s := Finset.univ) (fun m _ => tail sk m)).trans ?_
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     show Fintype.card Message = 2 ^ 256 from Fintype.card_bitVec 256,
     Nat.cast_pow, Nat.cast_ofNat]
-  exact budget
 
+#print axioms completeness_of_lost_key_run_sum
 #print axioms completeness_of_lost_key_run
 end ShrincsGolf.Submission

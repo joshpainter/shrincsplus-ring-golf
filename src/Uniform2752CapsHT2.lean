@@ -3,7 +3,8 @@ import Uniform2752CapSound
 /-! The 2,752 lower-tree join certificates of tree `HT2` (`e = 52`): for each depth `d`, with the tuple
 `(b, n, T, mn, zn, f, e)` as given, `byModulus ... = true` by `decide +kernel`, and the bound
 `pT (Fin b) n n (T+1) ≤ 1023 / 2^(e+10)` by `modulus_sound`.  Depths 0 and 1 are the tuples of the
-2,753 file `Uniform2753Caps` (unchanged); depths 2 to 7 are new.  The tuples are data, not
+private predecessor file `Uniform2753Caps` (unchanged; the statements stand on their own
+kernel check here); depths 2 to 7 are new.  The tuples are data, not
 regenerated.  Expect `decide +kernel` to be slow on the depth 0 and 1 tuples (large moduli). -/
 namespace ShrincsGolfCandidate.Match.Num.Cap2752
 set_option autoImplicit false

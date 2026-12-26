@@ -44,6 +44,7 @@ See [the project checklist](../CHECKLIST.md) for integration status.
 | [Pins](Uniform2754WorkerThreePins.md) | Paper, unrefereed. Reproduced 28,672 early positions, 20,500 endpoint pairs and 3,066 right-edge outcomes. | Project the pin law onto distinct owners and see when the right endpoint's turn is forced. Keep pending tests on their conditional slices. |
 | [Left endpoint](Uniform2754WorkerThreeLeft.md) | Paper, unrefereed. Checked 2,093,056 last-child cases. | Keep old clearances and last-day resolves together on the refined history. Derive the three-atom price at heights through eight. |
 | [Sampling](Uniform2754WorkerThreeSampling.md) | Paper, unrefereed. Finite example reproduced. | Construct a dispatch for the sampling law. Check the joint law, the tier bound and the leaf-label condition for replay. |
+| [Late projection](Uniform2754WorkerThreeLateProjection.md) | Paper, unrefereed. All 447 prices and 50 plans reproduced. | Check the projected charge of 89,133,172 ticks and the combined E bound below 1,086.940226 µG. |
 | [Threshold](Uniform2754WorkerThreeThreshold.md) | Paper, unrefereed. Interval arithmetic reproduced. | Compare the sufficient installed estimate with the necessary one for the physical comparison. |
 | [Late direct](Uniform2754WorkerThreeLate.md) | Paper, unrefereed. All 66 direct numerators reproduced. | Check the common choice across four dates, the 12 small totals and the 665,816,948 tick direct bound for E. |
 | [Prefix fold](Uniform2754WorkerThreePrefixFold.md) | Paper, unrefereed. Transition and sample row tests reproduced. | Check the grouped recurrence, discard bound and conversion to moments. Section 7 lists the implementation checks. |
@@ -147,6 +148,7 @@ python3 -IB scripts/Uniform2754WorkerThreeSameCell.py
 python3 -IB scripts/Uniform2754WorkerThreeTwoDays.py
 python3 -IB scripts/Uniform2754WorkerThreeAnswers.py
 python3 -IB scripts/Uniform2754WorkerThreeSampling.py
+python3 -IB scripts/Uniform2754WorkerThreeLateProjection.py
 python3 -IB scripts/Uniform2754WorkerThreeThreshold.py
 python3 -IB scripts/Uniform2754WorkerThreeProjection.py
 python3 -IB scripts/Uniform2754WorkerThreeSalt.py

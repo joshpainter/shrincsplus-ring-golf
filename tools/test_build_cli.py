@@ -51,6 +51,40 @@ class BuildCliTest(unittest.TestCase):
         self.assertIn('lean --version', result.stderr)
         self.assertNotIn('Traceback', result.stderr)
 
+    def test_cached_local_module_cannot_satisfy_an_external_import(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for directory in ('tools', 'src/Sub', '.build/Sub', 'external/Sub'):
+                (root / directory).mkdir(parents=True)
+            shutil.copyfile(Path(__file__).with_name('build.py'), root / 'tools/build.py')
+            (root / 'src/Root.lean').write_text('import Sub.Leaf\n')
+            cached = root / '.build/Sub/Leaf.olean'
+            cached.write_bytes(b'old local build')
+            (root / 'external/Sub/Leaf.olean').touch()
+
+            def run(path, *flags):
+                return subprocess.run(
+                    [sys.executable, '-B', 'tools/build.py', *flags, 'Root'], cwd=root,
+                    env={**os.environ, 'PATH': str(root), 'LEAN_PATH': path},
+                    capture_output=True, text=True)
+
+            for path, flags in [('', ()), ('external', ()), ('.build', ('--check-imports',)),
+                                ('external', ('--check-imports',))]:
+                with self.subTest(path=path, flags=flags):
+                    result = run(path, *flags)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn('Sub.Leaf', result.stderr)
+                    self.assertIn(str(cached.resolve()), result.stderr)
+                    self.assertEqual(cached.read_bytes(), b'old local build')
+
+            # Source-only modes stay independent of cache contents.
+            self.assertEqual(run('', '--plan').returncode, 0)
+            (root / 'src/Sub/Leaf.lean').touch()
+            self.assertEqual(run('external', '--check-imports').returncode, 0)
+            (root / 'src/Sub/Leaf.lean').unlink()
+            cached.rename(cached.with_suffix('.saved'))
+            self.assertEqual(run('external', '--check-imports').returncode, 0)
+
     def test_help_does_not_build(self):
         for flag in ('--help', '-h'):
             with self.subTest(flag=flag):

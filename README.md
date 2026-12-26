@@ -115,6 +115,12 @@ including when Python runs with `-O`. Pass any module name to check just its clo
 exit with status 2 before compilation. `--plan` prints the module count, and `--check-imports`
 only verifies that every import resolves. `UNIFORM_LEAN_THREADS` sets `lean -j` (default 4).
 
+Lean searches `.build/` before the external dependencies. If a local source is removed,
+its cached `.olean` can mask a missing import or override a replacement on `LEAN_PATH`.
+Both the build and `--check-imports` stop and name the conflicting file in that case.
+Restore the source if it is still local, or move `.build/` aside and rebuild. The checker
+does not delete the cache or its timing records.
+
 To measure the local Lean sources for one or more roots without compiling, run:
 
 ```sh

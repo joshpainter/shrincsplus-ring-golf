@@ -2805,6 +2805,8 @@ globs = [
   "SignLoopTermination",
   "SignPartialStrict",
   "SignPlanOutput",
+  "SignReject",
+  "SignRejectRetry",
   "SignRetryEvidence2752",
   "SignRetryLimits",
   "SignRetryPrefix2752",

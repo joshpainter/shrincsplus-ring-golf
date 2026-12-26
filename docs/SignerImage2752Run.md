@@ -198,19 +198,47 @@ The exponential moment of these charges remains a separate bound.
 
 ### Return from the coordinates call
 
-At `0x1378` the call sets x1. The coordinates routine takes its inputs
-from the digest and tables in memory. On its four success paths it
-writes x12 and x13 before the history checks use them. Its four
-rejection paths set x10 to zero and bypass those checks. This is an
-instruction inspection, with the Lean proof of `Marked` still open.
+[SignReject](../src/SignReject.lean) checks the call at `0x1378` to
+`0x1564`, with return address `0x137c` in x1. By inspection the
+coordinates routine reads the digest and tables from memory, writes
+x12 and x13 on success and sets x10 to zero on rejection. The Lean
+proof of these internal paths remains open.
 
-The routine also uses x28, x29 and x30 as scratch. The signer advances
-x25 once on return. A rejected coordinate or either history hit goes
-to `restore_target` at `0x1220`, which reloads the three constants and
-jumps to the salt limit test. This costs six additional ordinary
-instructions on those skips. A paid visit stores the advanced counter
-as before. The unmarked path still goes directly to `0x1364` and the
-code from scan entry through the coordinates call is unchanged.
+On return, `advanceMarked_steps` proves that x25 advances once. A zero
+in x10 branches directly to `restore_target` at `0x1220`. Otherwise
+execution enters the history checks at `0x1384`. Both history hits
+also target `0x1220`. From there `restore_steps` reloads x28, x29 and
+x30, jumps to `0x1368` and tests x25 against the salt limit.
+`Live.markedSkip` proves the tape update and return to `0x1238`
+given the advanced counter, preserved scan registers and unchanged
+memory outside the salt and reply. On the last salt execution falls
+through to `0x136c`, where the three-instruction sequence ends in a
+rejecting HALT. The unmarked skip still starts at `0x1364`.
+
+[SignRejectRetry](../src/SignRejectRetry.lean) checks the paid failure
+tail starting at `retry` (`0x1450`). With x2 at `0x18d0` the guest
+compares PAID at `0x18d8` to 26 before consulting the saved counter.
+With a slot left, `resume` at `0x11cc` reloads the seed limbs and
+counter, rebuilds the tag-3 header and falls into `restore_target`.
+The saved counter must already include the salt just tried.
+
+| Starting PC | Condition | End | Ordinary cycles |
+|---|---|---|---:|
+| `0x137c` | Coordinate rejected, last salt | HALT | 12 |
+| `0x1220` | Salt left | Scan | 7 |
+| `0x1220` | Last salt | HALT | 10 |
+| `0x1450` | PAID ≥ 26 | HALT | 6 |
+| `0x1450` | PAID < 26, salt left | Scan | 32 |
+| `0x1450` | PAID < 26, last salt | HALT | 35 |
+
+These paths add zero compressions. The exact failure results include
+the HALT instruction. The `Piece` proofs cover instruction cutoffs too.
+For a continuing retry, `retry_piece` uses `ResumeData` for the message,
+saved seed, table, tokens, updated tape and history invariant. It needs
+none of those facts for either terminal case. The caller still needs
+to establish the inputs to these paths and account for the work before
+them to prove `Marked`. Run `lake build +SignRejectRetry` to check both
+modules.
 
 ## Standalone check
 

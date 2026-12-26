@@ -67,14 +67,14 @@ theorem profile_run (pc : s.pc = 0x13f8) (base : s.getReg .x2 = 0x18d0) :
 /-- Both history pointers and mask, updated counters and the copied
 salt are available at decoder entry. No assumptions on their values. -/
 theorem enter_decode (pc : s.pc = 0x13c0) (base : s.getReg .x2 = 0x18d0) :
-    ∃ t, Steps image s 14 14 t ∧ Keeps s t ∧ t.pc = 0x16dc ∧ t.getReg .x1 = 0x13f8 ∧
+    ∃ t, Steps image s 14 14 t ∧ Keeps s t ∧ t.pc = 0x16dc ∧ t.getReg .x1 = 0x13f8 ∧ t.getReg .x2 = 0x18d0 ∧
       t.getMem 0x1910 = s.getReg .x18 ∧ t.getMem 0x1918 = s.getReg .x19 ∧
       t.getMem 0x1920 = s.getReg .x20 ∧ t.getMem 0x18d0 = s.getReg .x25 ∧
       t.getMem 0x18d8 = s.getMem 0x18d8 + 1 ∧
       t.getMem 0x70000 = s.getMem 4104 ∧ t.getMem 0x70008 = s.getMem 4112 := by
   obtain ⟨r, h⟩ := save_run pc base
   obtain ⟨q, g⟩ := pay_run (s := save.res.toState s) rfl base
-  refine ⟨_, r.trans q, h.trans g, rfl, rfl, ?_⟩
+  refine ⟨_, r.trans q, h.trans g, rfl, rfl, base, ?_⟩
   simp only [Result.toState_getMem, Result.toState_getReg, save.res, pay.res,
     memEval, Addr.eval, E.eval, RegFile.get, BinOp.eval, base]
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩

@@ -126,6 +126,13 @@ mask, updated counters and salt. It also checks the 13 instructions
 from `0x13f8` after decode, and the two failure SB sites given the
 recovered pointers for coordinates below 412 and 512.
 
+[SignStoreDecode](../src/SignStoreDecode.lean) checks the relocated
+283-instruction decoder at `0x16dc` against the existing field proof.
+Its writes stay inside the two output ranges. Composing all three
+blocks, `Stores.to_attached` reaches `0x1b48` in 310 instructions and
+424 cycles from `0x13c0`, given only the state base in x2. Both tokens,
+the table and all seven words saved by the prologue survive.
+
 [SignStoreMenu](../src/SignStoreMenu.lean) checks the entire menu
 clear from `0x6d8c` to owner search at `0x7164`. For an owner count
 `n` in x26 from 1 through 64, the loop clears all `128*n` flags,

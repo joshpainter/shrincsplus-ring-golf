@@ -2816,6 +2816,7 @@ globs = [
   "SignStartInvariant",
   "SignStartupGuard",
   "SignStoreBounds",
+  "SignStoreDecode",
   "SignStoreFrame",
   "SignStoreMenu",
   "SignStoreVisit",

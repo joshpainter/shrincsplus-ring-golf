@@ -235,6 +235,14 @@ def main(argv):
         return
     print(len(order), 'modules,', len(external), 'external imports, with', threads, 'Lean threads per process')
     print(sum(map(is_vendored, order)), 'of them vendored from shrincs.golf (src/ShrincsGolf*)')
+    if '--plan' in flags and '--check-imports' not in flags: return
+    # Lean searches OUT first. A deleted local source can leave an object that
+    # masks a missing dependency or shadows its replacement on LEAN_PATH.
+    for imp in sorted(external):
+        cached = OUT / (imp.replace('.', '/') + '.olean')
+        if cached.exists():
+            sys.exit(f'Local cache shadows external import {imp}: {cached}\n'
+                     'Restore the local source or move .build aside and rebuild.')
     if '--check-imports' in flags:
         if not dirs: sys.exit('LEAN_PATH is empty: run under `lake env`')
         for imp, by in sorted(missing.items()):
@@ -242,7 +250,6 @@ def main(argv):
         print(f'{len(missing)} unresolved; {refs} excluded-table references to {len(absent)} tables '
               f'({len(direct)} importing modules, {len(reach)} reaching one transitively; see --missing-tables)')
         sys.exit(1 if missing else 0)
-    if '--plan' in flags: return
     if missing:
         sys.exit('External modules not on LEAN_PATH: ' + ', '.join(sorted(missing)))
     if absent:

@@ -199,8 +199,10 @@ def classify(p):
 @cache
 def caps(q):
     K = known(q)
+    stop = 28 if q <= 28 else T
     return tuple(
-        max(K[j + 10 + h] for j in range(T)) + q * ((1 << h) - 1) for h in range(2, 7)
+        max(K[j + 10 + h] for j in range(stop)) + q * ((1 << h) - 1)
+        for h in range(2, 7)
     )
 
 
@@ -288,13 +290,13 @@ def small(q, r, m, c, g, base):
     # The number of ordered small markers is chosen for the
     # maximum surcharge over all numbers of prescribed tails.
     R = 4 * g
-    if c > 8 * (q - m):
+    if m > q or c > 8 * (q - m):
         return None
     d = max(1, R * T)
     k = 0
     num, den = base[m], B**m
     while k * 8 < c and m + k < q:
-        x = (r - m - k) * 3 * R
+        x = max(0, r - m - k) * 3 * R
         y = B * (c - 8 * k)
         if x * max(d, (k + 1) * 1024) >= y * d:
             break
@@ -332,10 +334,10 @@ def levels(i, tail):
 
 @lru_cache(maxsize=256)
 def sieve(q, r):
-    assert 29 <= q <= 45 and q <= r < B
+    assert 4 <= q <= 45 and (0 if q <= 28 else q) <= r < B
     falling = [1]
     for j in range(q):
-        falling.append(falling[-1] * (r - j))
+        falling.append(falling[-1] * max(0, r - j))
     profiles = {}
     for (m, eta), G in gaps().items():
         if m > q:

@@ -16,7 +16,8 @@ def cap(q):
         sha256(data).hexdigest()
         == "f8c0fd44faa480d9504438c066ca54c43325a9fe5c1ea87bf7f1e6172dc97e0f"
     )
-    found = re.findall(rf"^def cap{q} : ℕ := (\d+)$", data.decode(), re.M)
+    # For smaller loads reuse the word for 28. Check every jump at the actual q.
+    found = re.findall(rf"^def cap{max(28, q)} : ℕ := (\d+)$", data.decode(), re.M)
     assert len(found) == 1
     z = int(found[0])
     # Wave.verify at n = 46-t. Test every stored jump.

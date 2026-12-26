@@ -56,6 +56,7 @@ See [the project checklist](../CHECKLIST.md) for integration status.
 | [Sites](Uniform2754WorkerThreeEarlySites.md) | Paper, unrefereed. Wave and geometry checks reproduced. | Check simultaneous contacts, reuse of a label and the guard columns. |
 | [Sweep](Uniform2754WorkerThreeEarlySweep.md) | Paper, unrefereed. All 78 high-load rows reproduced. | Check the selection factors and elimination in order of increasing date. |
 | [First](Uniform2754WorkerThreeEarlyFirst.md) | Paper, unrefereed. All 51 low-load rows and alternate finite checks reproduced. | Check the images of live gaps, the maximum over deleted sites and the exit limits. |
+| [Interior](Uniform2754WorkerThreeInterior.md) | Paper, unrefereed. Reproduced all 75 width and load pairs. | Check the joint Y + C + G price below 2,033.777886 µG at the original loads 4–28. |
 | [Projection](Uniform2754WorkerThreeProjection.md) | Paper, unrefereed. Finite examples reproduced. | Verify the maximal keep on each table and the minimum charge for an unrestricted projection. The installed mass inequality is open. |
 | [Salt](Uniform2754WorkerThreeSalt.md) | Paper, unrefereed. Finite examples reproduced. | Check the first public match, the remaining slot credit and the independence required for the extra draw. |
 | [Paid](Uniform2754WorkerThreePaid.md) | Paper, unrefereed. Finite examples reproduced. | Check the exchange on each fibre and the credit for overlapping charges. The installed comparison still needs proof. |
@@ -150,6 +151,7 @@ python3 -IB scripts/Uniform2754WorkerThreeAnswers.py
 python3 -IB scripts/Uniform2754WorkerThreeSampling.py
 python3 -IB scripts/Uniform2754WorkerThreeLateProjection.py
 python3 -IB scripts/Uniform2754WorkerThreeThreshold.py
+python3 -IB scripts/Uniform2754WorkerThreeInteriorCheck.py
 python3 -IB scripts/Uniform2754WorkerThreeProjection.py
 python3 -IB scripts/Uniform2754WorkerThreeSalt.py
 python3 -IB scripts/Uniform2754WorkerThreePaid.py

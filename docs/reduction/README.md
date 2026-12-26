@@ -12,6 +12,7 @@ See [the project checklist](../CHECKLIST.md) for integration status.
 | [Paid loop: what is left](PaidFacts2.md) | Statements read, not proved. 26 December. | The four assumptions left by `Uniform2752PaidBridge.lean` (`ready_tape`, `empty`, `stop`, `paid`) and where each would come from; `paths` and `initial` are outside it. |
 | [State](Uniform2754WorkerThreeState.md) | Paper, unrefereed. Status and open inputs. | Start with the service simulation and reference transfer. Includes the original checklist and updated fee calculation. |
 | [Dependencies](Uniform2754WorkerThreeDependencies.md) | Paper, unrefereed. Arithmetic reproduced. | Check the sampled proof, the size comparison and the horizon split. Check both pools and the original caps under the updated conditional prices. |
+| [Quiet helpers](Uniform2754WorkerThreeQuiet.md) | Paper, unrefereed. Reproduced the guard example. | Prove the survivor bound and the terminal Product inequality with a fixed four-bit prefix. |
 | [Warm](Uniform2754WorkerThreeWarm.md) | Paper, unrefereed. Integer checks reproduced. | Prove the no-ticket rate on physical histories. Check the idle-owner counterexample, the required rebuild and the cut-26 bound with the natural deck. |
 | [Moments](Uniform2754WorkerThreeMoments.md) | Paper, unrefereed. Reproduced through degree 28. | Evaluate the signed slot recurrence, rank polynomials and terminal differences for all 159 entries. |
 | [Six](Uniform2754WorkerThreeSix.md) | Paper, unrefereed. All 24 stage prices reproduced. | Check the direct rank sum, the 8,358 seed and 57,456 transition inequalities, the 144 warm book bins and the load-six sum. |
@@ -127,6 +128,7 @@ with unsigned 128-bit integers. Set `CXX` to choose the compiler.
 
 ```sh
 python3 -IB scripts/Uniform2754WorkerThreeDependencies.py
+python3 -IB scripts/Uniform2754WorkerThreeQuiet.py
 python3 -IB scripts/Uniform2754WorkerThreeWarm.py
 python3 -IB scripts/Uniform2754WorkerThreeMoments.py
 python3 -IB scripts/Uniform2754WorkerThreeSix.py

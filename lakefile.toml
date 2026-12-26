@@ -2769,6 +2769,7 @@ globs = [
   "SignCyclesStrict",
   "SignHistoryPrice",
   "SignHistoryPriceExample",
+  "SignImage2752",
   "SignInitialData",
   "SignInitialKey",
   "SignInitialMessage",

@@ -69,7 +69,7 @@ theorem TargetReady.frame {s t : MachineState} {mark : Mark} (h : TargetReady s 
     rw [mem _ (by split <;> decide)]
     exact h.tokens x
 
-private def flat (q r u : ℕ) :=
+def flat (q r u : ℕ) :=
   q / 75723 % 29 * 10782720 + Hot.tableWord (r%5265) + u/2^18%128 + u/2^25%16*4992
 
 private theorem pack (u r q : ℕ) :
@@ -89,7 +89,9 @@ private theorem pack (u r q : ℕ) :
     4992*((u/2^25%16 + 16*(r%5265/39)) + 2160*(q/75723%29)) = _
   ring
 
-private theorem row {a : BitVec 256} (h : good a) :
+theorem coordinates_eq {a : BitVec 256} (h : good a) :
+    (Uniform2752.Digest.layout ⟨a,h⟩).1.1.2.1.val =
+      (point (flat (combine (v a) (z a)).toNat (v a).toNat (unpackWord a 0).toNat)).1 ∧
     (Uniform2752.Digest.layout ⟨a,h⟩).1.1.2.2.2.val =
       (point (flat (combine (v a) (z a)).toNat (v a).toNat (unpackWord a 0).toNat)).2.1 := by
   have raw : (unpackWord a 0).toNat = (limbs a.toFin).1.val%2^64 := by
@@ -99,7 +101,7 @@ private theorem row {a : BitVec 256} (h : good a) :
     rw [Nat.add_mul_mod_self_left, Nat.mod_mod, unpackWord, BitVec.extractLsb'_toNat]
     rfl
   rw [DigestGate.combine_nat, DigestGate.v_nat, DigestGate.z_nat, raw, ← pack]
-  rfl
+  exact ⟨rfl, rfl⟩
 
 private def idx (hi tab raw : Word) :=
   hi + tab + ((raw >>> (18:ℕ)) &&& 127) +
@@ -171,7 +173,7 @@ theorem target_run {s : MachineState} {a : BitVec 256} {mark : Mark}
   refine ⟨lastPart.res.toState b, (first.trans (load_step u rfl ok)).trans final, rfl, ?_, ?_, ?_⟩
   · intro good
     change (s.getMem (tagAddr b)).toNat = _
-    rw [show tagAddr b = _ from computed s ready out, ← row good]
+    rw [show tagAddr b = _ from computed s ready out, ← (coordinates_eq good).2]
     exact ready.tokens _
   · have ureg : RegsPreserved [.x13,.x14] s u :=
       SymState.regsPreserved (st := look.res.st) (by decide) s _

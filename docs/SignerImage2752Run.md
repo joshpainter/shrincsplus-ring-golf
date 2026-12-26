@@ -105,6 +105,25 @@ Both prove the updated invariant and preservation of all words outside
 the tables. Their callers must establish the saved values for the
 selected place and show the tables survive setup and the paid visit.
 
+[SignHistoryCoordinates](../src/SignHistoryCoordinates.lean) checks
+the 94-word routine at `0x1564` against the existing coordinates proof.
+For a digest with `pick = some p`, the eight words starting at
+`0xfffc70` and the four digest words determine the accepted result,
+including the column, slot and row of `p`.
+[SignHistoryLimits](../src/SignHistoryLimits.lean) reads all eight
+constants from block 156 of the actual image after loading the inputs.
+The invariant `recorded` combines those values with the bitmaps.
+It holds for the initial signing state and after either checked
+failure update given the corresponding preconditions. A caller can
+use a stronger invariant via `Records`.
+
+[SignHistoryReads](../src/SignHistoryReads.lean) executes the tests
+from `0x1384`. A row hit takes four cycles. A row miss takes 15 cycles
+including the pair test. Both hits jump to `0x1220`. Otherwise the
+proof gives x18, x19 and x20 at `0x13c0` as the exact row address,
+pair address and mask for the saved words. These checks preserve
+all memory and agree with `Digest.select`.
+
 ### Retained marks
 
 The tree builder can retain each WOTS mark as the chain reaches it,

@@ -53,6 +53,8 @@ that returns signature bytes.
    its HT3 coordinate. A failed HT1 scan disables the HT3 and HT2 pair.
    Other misses retry with the next salt. The bounds are 2²⁵ salts
    and 26 paid visits.
+   See [history bitmap](#history-bitmap) for the checked encoding
+   and the two failure paths.
 3. Open HT3 and use its leaf sibling's remainder as the desired carry
    for HT2 root offers. Continue down through HT1 and HT0. Each accepted
    pair determines the digits to disclose one layer above. The
@@ -75,6 +77,33 @@ that returns signature bytes.
    2,549-byte low strip followed by 203 high bytes, field zero least
    significant in both. The two short-branch bits are derived from
    the coordinates and occupy no signature space.
+
+### History bitmap
+
+[SignHistoryBitmap.lean](../src/SignHistoryBitmap.lean) defines
+`Scan.Bitmap.inv` on the memory visible to `Scan.Live`. For HT3 index
+`i < 412`, byte `0x58000 + i` is one exactly when a third-stage failure
+at `i` occurs in the history, and zero otherwise. For HT2 index
+`j < 512`, bit `j % 8` of byte `0x59000 + 64*i + j/8` records a
+second-stage failure at the pair. `initial` proves the empty encoding
+for every signing input to `images2752`. `preserve` transports it
+across unchanged table words. Under this invariant, `blocked` equates
+the two nonzero tests with `Uniform2752.Digest.blocked`.
+
+[SignHistoryBitmapUpdate.lean](../src/SignHistoryBitmapUpdate.lean)
+proves that inserting any failure preserves the encoding, including
+repeated failures and updates sharing a byte or a doubleword. Owner
+and first-stage failures leave the tables unchanged.
+
+[SignHistoryBitmapSteps.lean](../src/SignHistoryBitmapSteps.lean)
+checks the failure instructions against the image. With x2 at
+`0x18d0` and the invariant still true, `failed3` starts at `0x142c`
+and uses the address saved at `0x1910`. It reaches retry at `0x1450`
+in four cycles. `failed2` starts at `0x143c` and uses the address
+and mask saved at `0x1918` and `0x1920`. It takes five cycles.
+Both prove the updated invariant and preservation of all words outside
+the tables. Their callers must establish the saved values for the
+selected place and show the tables survive setup and the paid visit.
 
 ### Retained marks
 

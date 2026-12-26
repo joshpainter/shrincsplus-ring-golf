@@ -247,10 +247,15 @@ The exponential moment of these charges remains a separate bound.
 ### Return from the coordinates call
 
 [SignReject](../src/SignReject.lean) checks the call at `0x1378` to
-`0x1564`, with return address `0x137c` in x1. By inspection the
-coordinates routine reads the digest and tables from memory, writes
-x12 and x13 on success and sets x10 to zero on rejection. The Lean
-proof of these internal paths remains open.
+`0x1564`, with return address `0x137c` in x1.
+[SignHistoryPath](../src/SignHistoryPath.lean)
+uses the digest reply and `Records` to prove that a marked answer
+with `pick = some p` always returns through a success path, with x10
+equal to one and x11, x16, x13 and x12 holding the token, column,
+slot and row respectively. From `0x1378` the call, advance and
+history checks take at most 137 cycles. On the last salt, either
+history hit reaches `0x136c` in at most 144 cycles, then rejects
+in three more with no further hash.
 
 On return, `advanceMarked_steps` proves that x25 advances once. A zero
 in x10 branches directly to `restore_target` at `0x1220`. Otherwise
@@ -283,10 +288,28 @@ These paths add zero compressions. The exact failure results include
 the HALT instruction. The `Piece` proofs cover instruction cutoffs too.
 For a continuing retry, `retry_piece` uses `ResumeData` for the message,
 saved seed, table, tokens, updated tape and history invariant. It needs
-none of those facts for either terminal case. The caller still needs
-to establish the inputs to these paths and account for the work before
-them to prove `Marked`. Run `lake build +SignRejectRetry` to check both
-modules.
+none of those facts for either terminal case.
+
+[SignHistoryRetry](../src/SignHistoryRetry.lean) supplies that
+continuation for `savedHistory`, which adds the four source message
+words and saved seed limbs to the bitmap and limits. The invariant
+ignores the header rewritten on resume. `Live.failed` handles all
+four stages from their failure sites. Given the old bitmaps, surviving
+message, seed, tokens and table, the updated counters and the relevant
+failure pointers, it executes any bitmap update and the retry tail.
+It supplies the extended history and tape at the next scan or proves
+the terminal case, with no further hash. The visit still has to reach
+the right failure site with those words intact.
+
+`PaidOnly.marked` discharges the skipped answers in `Marked` given
+`Records`, the loaded message and a skip fee of one. Only an answer
+admitted by both tests needs a visit proof, starting at `0x13c0`
+with the advanced counter, the actual coordinates and bitmap arguments
+and the reply memory. `PaidOnly.cost` applies this reduction to the
+actual submission. It still needs startup to establish the invariant
+at scan entry or terminate, and the paid path to exit or restore the
+updated invariant at the next scan. Run
+`lake build +SignHistoryPath +SignHistoryRetry` to check both paths.
 
 ## Standalone check
 

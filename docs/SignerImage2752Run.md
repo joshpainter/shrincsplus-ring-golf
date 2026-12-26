@@ -107,6 +107,38 @@ n leaves of w marks the extra cost is n × (3 + w) + 4w. Across all
 startup, before accounting for the replaced disclosure routines.
 This calculation concerns the mark stores and their setup only.
 
+### Visit stores and the next scan
+
+[SignStoreFrame](../src/SignStoreFrame.lean) protects both saved token
+words at 4992 and 5000 and every word from `0xff6000` up, including
+the lookup table. `Stores.Keeps.target` restores `TargetReady` from
+this memory guarantee and the eight restored register values. A store
+must fit entirely below 4992 or between 5008 and the image data.
+The proof accounts for the aligned doubleword modified by SB, SH and
+SW, the SD destination and all four words of a HASH reply.
+
+[SignStoreBounds](../src/SignStoreBounds.lean) supplies byte bounds
+from buffer indices, including the two history addresses, field and
+output offsets, tree and owner slots, menu records and mark banks.
+[SignStoreVisit](../src/SignStoreVisit.lean) checks the 14 instructions
+from `0x13c0` to decoder entry and reads back the history pointers,
+mask, updated counters and salt. It also checks the 13 instructions
+from `0x13f8` after decode, and the two failure SB sites given the
+recovered pointers for coordinates below 412 and 512.
+
+[SignStoreMenu](../src/SignStoreMenu.lean) checks the entire menu
+clear from `0x6d8c` to owner search at `0x7164`. For an owner count
+`n` in x26 from 1 through 64, the loop clears all `128*n` flags,
+including unused records. Setup, loop and jump take `4 + 384*n`
+instructions and cycles. All these blocks preserve both tokens and
+the lookup table.
+
+For other paths, `Stores.steps` checks a sequence from the effective
+address bounds at its instruction prefixes. `Stores.hash` and
+`Keeps.trans` compose the result across HASH calls. The visit proof
+still needs to establish those local bounds from the live registers
+in the other routines and show the register restoration on retry.
+
 ### Generating owner entries on demand
 
 For each owner the search consumes roots in increasing index order.
